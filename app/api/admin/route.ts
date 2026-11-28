@@ -1,11 +1,47 @@
-
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "../../lib/supabase-admin";
 
-export async function POST(request: Request) {
+function isAdmin(request: NextRequest) {
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  const sessionCookie = request.cookies.get("drey_admin_auth")?.value;
+
+  if (!adminPassword || !sessionCookie) return false;
+
+  const expected = createHmac("sha256", adminPassword)
+    .update("drey-admin-session")
+    .digest();
+
+  let received: Buffer;
+  try {
+    received = Buffer.from(sessionCookie, "hex");
+  } catch {
+    return false;
+  }
+
+  return received.length === expected.length && timingSafeEqual(received, expected);
+}
+
+const statutsAutorises = [
+  "Colis reçu en Chine",
+  "Colis en préparation",
+  "Expédié de Chine",
+  "En transit",
+  "Arrivé en RDC",
+  "Disponible pour le retrait à Lubumbashi",
+  "Livré au client",
+];
+
+export async function POST(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json(
+      { error: "Accès administrateur requis. Veuillez vous reconnecter." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await request.json();
-
     const tracking = body.tracking?.trim();
     const client = body.client?.trim();
     const status = body.status;
@@ -16,16 +52,6 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-
-    const statutsAutorises = [
-      "Colis reçu en Chine",
-      "Colis en préparation",
-      "Expédié de Chine",
-      "En transit",
-      "Arrivé en RDC",
-      "Disponible pour le retrait à Lubumbashi",
-      "Livré au client",
-    ];
 
     if (!statutsAutorises.includes(status)) {
       return NextResponse.json(
@@ -65,22 +91,18 @@ export async function POST(request: Request) {
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json(
+      { error: "Accès administrateur requis. Veuillez vous reconnecter." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await request.json();
-
     const tracking = body.tracking?.trim();
     const status = body.status;
-
-    const statutsAutorises = [
-      "Colis reçu en Chine",
-      "Colis en préparation",
-      "Expédié de Chine",
-      "En transit",
-      "Arrivé en RDC",
-      "Disponible pour le retrait à Lubumbashi",
-      "Livré au client",
-    ];
 
     if (!tracking || !statutsAutorises.includes(status)) {
       return NextResponse.json(
@@ -112,6 +134,7 @@ export async function PATCH(request: Request) {
       colis: data,
     });
   } catch (error) {
+    console.error("Erreur modification API :", error);
     return NextResponse.json(
       { error: "Erreur lors de la modification." },
       { status: 500 }
