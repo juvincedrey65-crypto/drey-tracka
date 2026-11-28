@@ -154,7 +154,7 @@ export default function Home() {
       <footer className={styles.footer}>
         <Image src="/drey-tracka-logo.svg" alt="DREY TRACKA" width={145} height={58} />
         <p>Votre logistique, en toute confiance.</p>
-        <small>© {new Date().getFullYear()} DREY TRACKA · Tous droits réservés.</small>
+        <small>© 2026 DREY TRACKA · Tous droits réservés.</small>
       </footer>
     </main>
   );
