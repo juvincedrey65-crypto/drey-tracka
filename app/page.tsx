@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -12,6 +11,7 @@ const trackingSteps = [
   "En transit",
   "Arrivé en RDC",
   "Disponible pour le retrait à Lubumbashi",
+  "Livré au client",
 ];
 
 type Colis = {
@@ -28,7 +28,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleTracking() {
+  async function handleTracking(event?: React.FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     if (!trackingNumber.trim()) {
       setError("Veuillez entrer votre numéro de suivi.");
       setColis(null);
@@ -41,12 +42,9 @@ export default function Home() {
 
     try {
       const response = await fetch(
-        `/api/tracking?numero=${encodeURIComponent(
-          trackingNumber.trim()
-        )}`,
+        `/api/tracking?numero=${encodeURIComponent(trackingNumber.trim())}`,
         { cache: "no-store" }
       );
-
       const data = await response.json();
 
       if (!response.ok) {
@@ -62,192 +60,102 @@ export default function Home() {
     }
   }
 
-  const currentStep = colis
-    ? trackingSteps.indexOf(colis.statut)
-    : -1;
+  const currentStep = colis ? trackingSteps.indexOf(colis.statut) : -1;
+  const whatsappUrl = "https://wa.me/243842656805?text=Bonjour%20DREY%20TRACKA%2C%20j'ai%20besoin%20d'aide%20concernant%20mon%20colis.";
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <Image
-          src="/drey-tracka-logo.svg"
-          alt="Logo DREY TRACKA"
-          width={260}
-          height={100}
-          priority
-        />
-        <p>Votre colis, notre priorité.</p>
+        <a href="#" className={styles.brand} aria-label="DREY TRACKA accueil">
+          <Image src="/drey-tracka-logo.svg" alt="Logo DREY TRACKA" width={210} height={82} priority />
+        </a>
+        <nav className={styles.nav} aria-label="Navigation principale">
+          <a href="#suivi">Suivre un colis</a>
+          <a href="#fonctionnement">Comment ça marche</a>
+          <a className={styles.navContact} href={whatsappUrl} target="_blank" rel="noopener noreferrer">Nous contacter</a>
+        </nav>
       </header>
 
       <section className={styles.hero}>
-        <p className={styles.tag}>CHINE 🇨🇳 → RDC 🇨🇩</p>
+        <div className={styles.heroInner}>
+          <p className={styles.tag}>CHINE <span>→</span> RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</p>
+          <h1>Votre colis,<br /><span>notre priorité.</span></h1>
+          <p className={styles.description}>
+            Suivez vos marchandises à chaque étape, de leur réception en Chine jusqu'à leur arrivée en RDC.
+            Avec DREY TRACKA, gardez le contrôle de vos expéditions.
+          </p>
+          <a className={styles.heroButton} href="#suivi">Suivre mon colis <span>→</span></a>
+          <div className={styles.trustLine}><span>●</span> Un suivi clair · Des informations accessibles · Un accompagnement dédié</div>
+        </div>
+        <div className={styles.routeCard} aria-hidden="true">
+          <div className={styles.routeTop}><span>VOTRE EXPÉDITION</span><span className={styles.liveDot}>● EN SUIVI</span></div>
+          <div className={styles.routePath}>
+            <div className={styles.routePoint}><span className={styles.routeIcon}>🇨🇳</span><div><strong>Chine</strong><small>Point de départ</small></div></div>
+            <div className={styles.routeLine}><span>✈</span></div>
+            <div className={styles.routePoint}><span className={styles.routeIcon}>🇨🇩</span><div><strong>RDC</strong><small>Destination</small></div></div>
+          </div>
+          <div className={styles.routeBottom}>Chaque étape compte. Suivez votre colis en toute confiance.</div>
+        </div>
+      </section>
 
-        <h2>
-          Suivez vos colis
-          <br />
-          en toute confiance.
-        </h2>
-
-        <p className={styles.description}>
-          Gardez le contrôle de vos marchandises,
-          de leur départ en Chine jusqu'à leur arrivée
-          en République démocratique du Congo.
-        </p>
-
+      <section className={styles.trackingSection} id="suivi">
+        <div className={styles.sectionEyebrow}>SUIVI EN LIGNE</div>
+        <h2>Où se trouve votre colis ?</h2>
+        <p className={styles.sectionIntro}>Saisissez le numéro de suivi communiqué par DREY TRACKA.</p>
         <div className={styles.tracking}>
-          <h3>Suivre mon colis</h3>
-
-          <input
-            type="text"
-            placeholder="Entrez votre numéro de suivi"
-            value={trackingNumber}
-            onChange={(e) => {
-              setTrackingNumber(e.target.value);
-              setColis(null);
-              setError("");
-            }}
-          />
-
-          <button onClick={handleTracking} disabled={loading}>
-            {loading ? "Recherche en cours..." : "Rechercher mon colis"}
-          </button>
-
-          {error && (
-            <p style={{ color: "red", marginTop: 15 }}>{error}</p>
-          )}
-
+          <form onSubmit={handleTracking}>
+            <label htmlFor="tracking-number">Numéro de suivi</label>
+            <div className={styles.searchRow}>
+              <input id="tracking-number" type="text" placeholder="Ex. : DREY005" value={trackingNumber}
+                onChange={(e) => { setTrackingNumber(e.target.value); setColis(null); setError(""); }} />
+              <button type="submit" disabled={loading}>{loading ? "Recherche..." : "Rechercher"}</button>
+            </div>
+          </form>
+          {error && <p className={styles.error} role="alert">{error}</p>}
           {colis && (
-            <div style={{ textAlign: "left", marginTop: 25 }}>
-              <h3>Informations sur votre colis</h3>
-
-              <p>
-                Numéro : <strong>{colis.numero_suivi}</strong>
-              </p>
-
-              <p>
-                Origine : <strong>{colis.origine}</strong>
-              </p>
-
-              <p>
-                Destination : <strong>{colis.destination}</strong>
-              </p>
-
-              <p style={{ marginTop: 15 }}>
-                Statut actuel :
-              </p>
-
-              <p style={{ color: "#b38325", fontWeight: "bold" }}>
-                {colis.statut}
-              </p>
-
-              <p style={{ fontSize: 13, marginTop: 10 }}>
-                Dernière mise à jour :{" "}
-                {new Date(colis.derniere_mise_a_jour).toLocaleString("fr-FR")}
-              </p>
-
-              <h3 style={{ marginTop: 25 }}>Progression du colis</h3>
-
+            <div className={styles.result}>
+              <div className={styles.resultHeader}><div><small>NUMÉRO DE SUIVI</small><strong>{colis.numero_suivi}</strong></div><span className={styles.statusPill}>{colis.statut}</span></div>
+              <div className={styles.resultDetails}>
+                <p><span>Origine</span><strong>{colis.origine || "Chine"}</strong></p>
+                <p><span>Destination</span><strong>{colis.destination || "RDC"}</strong></p>
+                <p><span>Dernière mise à jour</span><strong>{colis.derniere_mise_a_jour ? new Date(colis.derniere_mise_a_jour).toLocaleString("fr-FR") : "Non renseignée"}</strong></p>
+              </div>
+              <h3>Progression de votre colis</h3>
               {currentStep >= 0 ? (
-                trackingSteps.map((step, index) => (
-                  <div
-                    key={step}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      marginBottom: 18,
-                    }}
-                  >
-                    <span
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: "50%",
-                        background:
-                          index <= currentStep ? "#d5a343" : "#e5eaf0",
-                        color: "#10243b",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontWeight: "bold",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {index + 1}
-                    </span>
-                    <span
-                      style={{
-                        fontWeight:
-                          index === currentStep ? "bold" : "normal",
-                      }}
-                    >
-                      {step}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <p>
-                  Votre colis est actuellement à l'étape :
-                  {" "}{colis.statut}
-                </p>
-              )}
+                <div className={styles.progressList}>
+                  {trackingSteps.map((step, index) => (
+                    <div className={styles.progressItem} key={step}>
+                      <span className={index <= currentStep ? styles.progressDone : styles.progressPending}>{index < currentStep ? "✓" : index + 1}</span>
+                      <span className={index === currentStep ? styles.progressCurrent : ""}>{step}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className={styles.error}>Statut actuel : {colis.statut}</p>}
             </div>
           )}
         </div>
       </section>
 
-      <section className={styles.services}>
-        <h2>Pourquoi choisir DREY TRACKA ?</h2>
-
-        <div className={styles.service}>
-          <h3>📦 Suivi des colis</h3>
-          <p>Consultez les informations de votre expédition.</p>
-        </div>
-
-        <div className={styles.service}>
-          <h3>🌍 Transport international</h3>
-          <p>De la Chine jusqu'en RDC.</p>
-        </div>
-
-        <div className={styles.service}>
-          <h3>🤝 Confiance et transparence</h3>
-          <p>Restez informé à chaque étape du transport.</p>
+      <section className={styles.howSection} id="fonctionnement">
+        <div className={styles.sectionEyebrow}>SIMPLE ET TRANSPARENT</div>
+        <h2>Votre suivi, en quelques étapes</h2>
+        <div className={styles.stepsGrid}>
+          <article className={styles.stepCard}><span>01</span><div className={styles.stepIcon}>🔖</div><h3>Recevez votre numéro</h3><p>Un numéro de suivi unique vous est communiqué pour votre colis.</p></article>
+          <article className={styles.stepCard}><span>02</span><div className={styles.stepIcon}>📍</div><h3>Consultez le suivi</h3><p>Entrez votre numéro sur cette page pour consulter le statut de l'expédition.</p></article>
+          <article className={styles.stepCard}><span>03</span><div className={styles.stepIcon}>🤝</div><h3>Restez accompagné</h3><p>Notre équipe reste disponible si vous avez une question sur votre colis.</p></article>
         </div>
       </section>
 
-      
-      <section style={{
-        textAlign: "center",
-        padding: "30px 20px",
-        marginTop: "20px",
-      }}>
-        <h2>Besoin d'aide ?</h2>
-        <p style={{ margin: "12px 0 20px" }}>
-          Notre équipe est disponible pour répondre à vos questions.
-        </p>
-
-        <a
-          href="https://wa.me/243842656805?text=Bonjour%20DREY%20TRACKA%2C%20je%20souhaite%20avoir%20des%20informations%20sur%20mon%20colis."
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-block",
-            background: "#25D366",
-            color: "white",
-            padding: "14px 24px",
-            borderRadius: "8px",
-            textDecoration: "none",
-            fontWeight: "bold",
-          }}
-        >
-          Contacter DREY TRACKA sur WhatsApp
-        </a>
+      <section className={styles.contactSection}>
+        <div><div className={styles.sectionEyebrow}>BESOIN D'ASSISTANCE ?</div><h2>Nous sommes là pour vous.</h2><p>Une question sur votre expédition ? Écrivez-nous directement sur WhatsApp.</p></div>
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={styles.whatsappButton}>Contacter sur WhatsApp <span>↗</span></a>
       </section>
 
       <footer className={styles.footer}>
-        © 2026 DREY TRACKA - Tous droits réservés.
+        <Image src="/drey-tracka-logo.svg" alt="DREY TRACKA" width={145} height={58} />
+        <p>Votre logistique, en toute confiance.</p>
+        <small>© {new Date().getFullYear()} DREY TRACKA · Tous droits réservés.</small>
       </footer>
-
     </main>
   );
 }
