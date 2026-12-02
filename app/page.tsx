@@ -65,6 +65,7 @@ export default function Home() {
 
   return (
     <main className={styles.page}>
+      <div className={styles.christmasBanner} role="note" aria-label="Décoration de Noël"><span aria-hidden="true">✦ ❄</span><strong>La magie de Noël s’invite chez DREY TRACKA</strong><span aria-hidden="true">❄ ✦</span></div>
       <header className={styles.header}>
         <a href="#" className={styles.brand} aria-label="DREY TRACKA accueil">
           <Image src="/drey-tracka-logo.svg" alt="Logo DREY TRACKA" width={210} height={82} priority />
