@@ -21,3 +21,13 @@
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @media(max-width:850px){.hero{flex-direction:column;align-items:flex-start}.routeCard{align-self:center;width:min(100%,400px);flex-basis:auto}.nav{gap:14px}.nav a{font-size:12px}}
 @media(max-width:600px){.header{padding:10px 16px;flex-direction:column;gap:8px}.nav{width:100%;justify-content:center;flex-wrap:wrap;gap:12px}.navContact{padding:8px 11px}.hero{padding:52px 20px;gap:35px}.hero h1{letter-spacing:-1px}.description{font-size:15px}.routeCard{width:100%;padding:20px}.trackingSection{padding:60px 15px}.tracking{padding:20px}.searchRow{flex-direction:column}.searchRow button{padding:15px}.resultDetails{grid-template-columns:1fr}.stepsGrid{grid-template-columns:1fr}.howSection{padding:60px 18px}.contactSection{padding:45px 20px;align-items:flex-start;flex-direction:column}.whatsappButton{width:100%;text-align:center}}
+
+
+/* Décoration saisonnière de Noël — la marque conserve son identité bleue */
+.christmasBanner{position:relative;overflow:hidden;min-height:48px;padding:12px 18px;display:flex;align-items:center;justify-content:center;gap:18px;background:linear-gradient(100deg,#9f1425,#c51f32 48%,#941426);color:#fff;border-bottom:2px solid #e7b955;text-align:center;font-size:13px;letter-spacing:.35px}
+.christmasBanner:before,.christmasBanner:after{content:"";position:absolute;width:90px;height:90px;border:1px solid rgba(255,255,255,.14);border-radius:50%;top:-58px}
+.christmasBanner:before{left:8%}.christmasBanner:after{right:8%}
+.christmasBanner strong{font-weight:800}.christmasBanner span{color:#ffe7a3;font-size:15px;animation:christmasTwinkle 2s ease-in-out infinite alternate}
+@keyframes christmasTwinkle{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+@media(max-width:600px){.christmasBanner{min-height:44px;padding:10px 8px;gap:8px;font-size:11px}.christmasBanner span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.christmasBanner span{animation:none}}
